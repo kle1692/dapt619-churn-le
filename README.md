@@ -193,15 +193,43 @@ FAILED tests/test_raw_data.py::test_total_charges_are_valid - AssertionError: 42
 
 ### Churn rate by contract type
 
-### My question:
+| Contract type | Customers | Churned | Churn rate |
+|---|---:|---:|---:|
+| Month-to-month | 1,638 | 719 | 43.9% |
+| One year | 742 | 110 | 14.8% |
+| Two year | 620 | 43 | 6.9% |
+
+Month-to-month customers had the highest observed churn rate at 43.9%.
+
+### Among month-to-month customers, how does churn vary by tenure?
+
+| Customer tenure | Customers | Churned | Churn rate |
+|---|---:|---:|---:|
+| 0–6 months | 179 | 141 | 78.8% |
+| 7+ months | 1,459 | 578 | 39.6% |
+
+The observed churn rate for customers with 0–6 months of tenure was about twice the rate for customers with 7 or more months.
 
 ### Lazy query plan
 
+```text
+SORT BY [col("contract_type")]
+  AGGREGATE[maintain_order: false]
+    [len().alias("customers"), col("churn").sum().alias("churned"), ((col("churn").mean() * 100.0)).round().alias("churn_rate_pct")] BY [col("contract_type")]
+    FROM
+     WITH_COLUMNS:
+     [col("contract_type").replace([["month-to-month"], ["Month-to-month"]])]
+      simple π 2/2 ["contract_type", "churn"]
+        UNIQUE[maintain_order: false, keep_strategy: First] BY Some(["customer_id"])
+          simple π 3/3 ["contract_type", "churn", ... 1 other column]
+            Csv SCAN [data/raw/churn_raw.csv]
+            PROJECT 3/15 COLUMNS
+            ESTIMATED ROWS: 2482
 ```
-paste .explain() output here
-```
-
 What Polars optimized:
+
+Polars used projection pushdown to load only the three columns the query needed from the CSV: `customer_id` to remove duplicates, `contract_type` to group customers, and `churn` to calculate churn rates.
+
 
 ## 3. Model comparison
 
