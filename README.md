@@ -233,13 +233,15 @@ Polars used projection pushdown to load only the three columns the query needed 
 
 ## 3. Model comparison
 
-| Model | CV AUC (mean ± sd) | Time |
-|---|---|---|
-| Logistic regression | | |
-| Gradient boosting | | |
-| TabICL | | |
+All three models used the same three stratified validation folds with `random_state=314`. AUC measures how well a model ranks customers who churned above customers who stayed. The ± value is the standard deviation across the three folds, and the time covers fitting and scoring all three folds.
 
-Which model I would deploy, and why:
+| Model | Mean AUC ± standard deviation | Total time |
+|---|---:|---:|
+| Logistic regression | 0.8311 ± 0.0019 | 0.09 seconds |
+| Gradient boosting | 0.8038 ± 0.0093 | 0.66 seconds |
+| TabICL | 0.8395 ± 0.0057 | 61.04 seconds |
+
+I would use logistic regression for the retention app. Its mean AUC was only 0.0084 below TabICL's. Its coefficients help explain how customer details influence the prediction, and the model can run locally on a regular CPU at low cost. The team can check performance on new customer data and refit the model when performance drops.
 
 ## 4. App
 
