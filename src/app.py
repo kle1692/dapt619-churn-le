@@ -1,31 +1,38 @@
 """Part 4: a churn prediction app for the retention team. Run from the repo root:  python src/app.py"""
+import math
+
 import gradio as gr
 import joblib
-import polars as pl
+import pandas as pd
 
-bundle = joblib.load("models/churn_model.joblib")  # saved by src/train.py
-model, columns = bundle["model"], bundle["columns"]
-
-TEXT_COLUMNS = ["gender", "contract_type", "payment_method", "paperless_billing", "internet_service",
-                "phone_service", "online_security", "tech_support"]
+bundle = joblib.load("models/churn_model.joblib")
+model = bundle["model"]
+columns = bundle["columns"]
 
 
 def predict(age, tenure, monthly, contract, payment, internet, security, support, paperless, gender, phone):
-    # step 1: if monthly is not positive, stop with a clear message: raise gr.Error("...")
-    # --
+    if monthly is None or not math.isfinite(monthly) or monthly <= 0:
+        raise gr.Error("Enter a monthly charge greater than $0.")
 
     no_internet = internet == "No"
-    row = pl.DataFrame({
-        "age": [age], "tenure_months": [tenure], "monthly_charges": [monthly], "total_charges": [tenure * monthly],
-        "gender": [gender], "contract_type": [contract], "payment_method": [payment], "paperless_billing": [paperless],
-        "internet_service": [internet], "phone_service": [phone],
-        "online_security": ["No internet service" if no_internet else security],
-        "tech_support": ["No internet service" if no_internet else support],
-    })
-    # one row only has one category per column, so add the dummy columns it's missing (as 0)
-    # and put them in the same order the model was trained on
-    X = row.to_dummies(columns=TEXT_COLUMNS).to_pandas().reindex(columns=columns, fill_value=0).astype(float)
-    return f"Churn probability: {model.predict_proba(X)[0, 1]:.0%}"
+    customer = {
+        "age": age,
+        "tenure_months": tenure,
+        "monthly_charges": monthly,
+        "contract_type": contract,
+        "payment_method": payment,
+        "internet_service": internet,
+        "online_security": "No internet service" if no_internet else security,
+        "tech_support": "No internet service" if no_internet else support,
+        "paperless_billing": paperless,
+        "gender": gender,
+        "phone_service": phone,
+    }
+
+    customer_table = pd.DataFrame([customer], columns=columns)
+    probability = model.predict_proba(customer_table)[0, 1]
+    return f"Churn probability: {probability:.0%}"
+
 
 
 inputs = [
@@ -45,7 +52,14 @@ inputs = [
 # step 2: create a gr.Interface with fn=predict, inputs=inputs, outputs="text", and a title
 # --
 
+demo = gr.Interface(
+    fn=predict,
+    inputs=inputs,
+    outputs=gr.Textbox(label="Prediction"),
+    title="Customer Churn Prediction",
+    submit_btn="Predict churn",
+    flagging_mode="never",
+)
+
 if __name__ == "__main__":
-    # step 3: launch the app
-    # --
-    pass  # replace this line with your code
+    demo.launch()

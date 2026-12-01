@@ -243,7 +243,13 @@ All three models used the same three stratified validation folds with `random_st
 
 I would use logistic regression for the retention app. Its mean AUC was only 0.0084 below TabICL's. Its coefficients help explain how customer details influence the prediction, and the model can run locally on a regular CPU at low cost. The team can check performance on new customer data and refit the model when performance drops.
 
+
 ## 4. App
 
-![A prediction](screenshots/prediction.png)
-![The error message for bad input](screenshots/error.png)
+### Example prediction
+
+![The app shows a 91% churn probability for the sample customer](screenshots/prediction.png)
+
+### Error for a negative monthly charge
+
+![The app asks for a monthly charge greater than $0 after the user enters -25](screenshots/error.png)
