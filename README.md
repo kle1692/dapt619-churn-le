@@ -4,17 +4,20 @@ DAPT 619 · Fall 2026 homework. Instructions: `class-material/HW_instructions.md
 
 ## How to run
 
+Use Python 3.12 and Git Bash on Windows. Run each command separately.
+
 ```bash
-git clone <your repo url>
-cd <repo>
-conda create -n churn python=3.12
-conda activate churn
-pip install -r requirements.txt
-pytest -v
+git clone https://github.com/kle1692/dapt619-churn-le.git
+cd dapt619-churn-le
+py -3.12 -m venv .venv
+source .venv/Scripts/activate
+python -m pip install -r requirements.txt
+python -m pytest -v
 python src/app.py
 ```
 
-Expected: the tests in `tests/test_raw_data.py` that check for the problems below **fail** on the raw file (one per issue); every test in `tests/test_cleaning.py` passes.
+The full test run should show **6 failed, 6 passed**. The six expected failures flag duplicate IDs, invalid ages, invalid monthly charges, unexpected contract labels, unexpected payment labels, and missing total charges in the raw CSV. All five cleaning tests should pass.
+The full test run should show **6 failed, 6 passed**. The six expected failures flag duplicate IDs, invalid ages, invalid monthly charges, unexpected contract labels, unexpected payment labels, and missing total charges in the raw CSV. All five cleaning tests should pass.
 
 ## 1. Data issues
 
